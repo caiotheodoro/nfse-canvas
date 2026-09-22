@@ -15,3 +15,9 @@ def test_exemplar_answer_roundtrips_through_parser():
 def test_messages_shape_few_shot():
     msgs = messages(target_image=None)
     assert [m["role"] for m in msgs] == ["user", "assistant", "user"]
+
+
+def test_exemplar_image_is_the_shipped_render():
+    from nfse_canvas.synth import generate, render
+    img, _ = exemplar()
+    assert list(img.getdata()) == list(render(generate(seed=999)).getdata())

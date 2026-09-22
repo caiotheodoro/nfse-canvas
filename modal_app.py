@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("torch==2.8.0", "transformers==5.17.0", "accelerate", "pillow", "huggingface_hub")
+    .pip_install("torch==2.8.0", "torchvision==0.23.0", "transformers==5.17.0", "accelerate", "pillow", "huggingface_hub")
     .env({"PYTHONPATH": "/workspace/src", "HF_HUB_ENABLE_HF_TRANSFER": "0"})
     .add_local_dir(ROOT / "src", remote_path="/workspace/src", ignore=["__pycache__"])
 )

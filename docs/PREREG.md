@@ -278,3 +278,18 @@ H1 uses only core rules computable from those fields (`eval.CORE`):
 - A core rule the model output leaves unscorable (a missing field) counts as
   **failed**. Satisfaction = passing core rules / |core|, so an empty answer
   scores 0.
+
+### A9 — 2026-09-22 — API arm resolved (before any real note is sent to it)
+
+The opencode Zen pay-as-you-go account had no funds. At the author's direction,
+the API arm runs on the author's **OpenCode Go** plan
+(`https://opencode.ai/zen/go/v1`), with an honest client user agent and a
+per-run session id. The author was told that this plan's terms describe it as
+meant for coding-agent traffic and chose to proceed. Zero retention was
+verified for Zen paid models (A6) but **not for the Go plan**; only
+pseudonymized images (G1-passed) are sent.
+
+Smoke test, per A6 (20 synthetic notes, seeds 10 000–10 019):
+deepseek-v4-flash-vision-exp parsed 4/20, EM 0.217 (fail); **qwen3.8-flash
+parsed 20/20, EM 0.926 (pass)**. The API arm is qwen3.8-flash, with
+temperature 0 and one run.

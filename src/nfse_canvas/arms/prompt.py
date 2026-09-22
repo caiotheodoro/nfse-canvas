@@ -9,6 +9,7 @@ from nfse_canvas.canvas import FIELDS, KIND
 from nfse_canvas.oracle import FEDERAL
 
 EXEMPLAR_SEED = 999
+EXEMPLAR_PNG = __import__('pathlib').Path(__file__).with_name('exemplar.png')
 
 GLOSSARY = {
     "prestador_doc": "CNPJ/CPF do prestador do serviço",
@@ -55,7 +56,7 @@ def answer_lines(values: dict) -> str:
 
 def exemplar():
     """(PIL image, answer text) for the synthetic few-shot exemplar."""
-    from nfse_canvas.synth import generate, render
+    from nfse_canvas.synth import generate
 
     s = generate(seed=EXEMPLAR_SEED)
     n = s.note
@@ -68,7 +69,11 @@ def exemplar():
         **{f"ret_{t}": n.retencoes[t] for t in FEDERAL}, "outras_retencoes": n.outras_retencoes,
         "valor_liquido": n.valor_liquido,
     }
-    return render(s), answer_lines(vals)
+    from PIL import Image
+
+    # Rendered once on the author's machine and shipped, so every arm sees identical pixels
+    # (a container without the macOS font would otherwise render a different image).
+    return Image.open(EXEMPLAR_PNG).convert("RGB"), answer_lines(vals)
 
 
 def messages(target_image, with_exemplar: bool = True) -> list[dict]:
