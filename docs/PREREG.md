@@ -214,3 +214,20 @@ limit: 32 clean images bound the residual per-image finding rate at ≤ ~9%
 (95%, rule of three). Parts (1)–(3) cover all 847 exports, but only for the PII
 classes they model. Known cosmetic over-redaction, which touches no gold
 field: dates in SP header RPS lines, boilerplate words, and "Valor por Extenso".
+
+### A6 — 2026-09-22 — G2 result; API-arm candidates and smoke-test criterion (before any model run)
+
+- **G2 passed**: over 300 seeded notes with 1–2 injected violations, the oracle's
+  flagged rule set equals the injected set exactly (precision = recall = 1.0),
+  and every injectable rule is exercised. On 200 clean notes it flags 0.
+  Verified by `tests/test_synth.py`.
+- **API arm.** No OpenRouter key exists, so the arm runs through the author's
+  opencode Zen account. Eligible models are paid, zero-retention, and accept
+  images. Free tiers (their data may train models) and OpenAI/Anthropic
+  endpoints (30-day retention) are excluded. Candidates in ascending price:
+  deepseek-v4-flash-vision-exp ($0.14/$0.28 per M), qwen3.8-flash
+  ($0.15/$0.47), gemini-3.5-flash-lite ($0.30/$2.50).
+- **Smoke test (defined now, before running).** 20 synthetic notes (seeds
+  10 000–10 019, generic synthetic layout). A candidate passes when ≥ 18/20
+  responses parse and field exact-match is ≥ 0.80 over the Track A fields. The
+  API arm is the cheapest candidate that passes. The smoke test sees no real notes.
