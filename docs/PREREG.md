@@ -166,3 +166,15 @@ Gold build (`python -m nfse_canvas.gold`, parser + oracle, no model):
 - **Signatures.** The frozen test signatures use HMAC-SHA256 with the local key,
   not bare SHA-256. A bare hash of fields that include a CPF would let anyone
   holding a note confirm it is in the set.
+
+### A4 — 2026-09-22 — evaluation unit = unique gold content (before any model run)
+
+`docs/SIGNATURES.txt` shows that many distinct PDFs share identical
+oracle-verified fields. These are recurring invoices: same prestador, same
+amounts, and the gold schema holds no date or number. Unique contents per fold:
+BC 491/595, SP 47/136, Barueri 20/68, Osasco 46/48, for 604 units in total.
+
+The evaluation unit is a unique (fold, signature). A model's score on a unit is
+the mean over the PDFs that share that signature (and over seeds). The bootstrap
+resamples units. This keeps repeated invoices from inflating n. Barueri (20
+units, 1 prestador) is reported with its n and is not interpreted on its own.
