@@ -178,3 +178,39 @@ The evaluation unit is a unique (fold, signature). A model's score on a unit is
 the mean over the PDFs that share that signature (and over seeds). The bootstrap
 resamples units. This keeps repeated invoices from inflating n. Barueri (20
 units, 1 prestador) is reported with its n and is not interpreted on its own.
+
+### A5 — 2026-09-22 — G1 strengthened after it passed while PII still leaked
+
+The original G1 (re-OCR each export and search it for the strings the pipeline
+itself flagged) reported 0/847 leaks. An independent visual audit in a fresh
+context, on 24 random exports, still found identifying data in 19 of them:
+free-text company names, 0800 numbers, an unredacted QR code, verification
+codes, and unlabelled fields. A self-check cannot see PII its own detector never
+flagged. G1 is therefore redefined as **all** of:
+
+1. **Flagged-string leak test** (as before): 0 of N exports contain any
+   flagged original (CPF/CNPJ digits, names, codes, e-mails, phones).
+2. **Positional survival test**: 0 original tokens (≥4 alphanumerics, not form
+   vocabulary) from inside a wiped band reappear inside that band.
+3. **Unknown-document scan**: every valid CPF/CNPJ OCR'd from any export is a
+   synthetic one. None may be original, and none may be of unknown origin.
+4. **Independent visual audit**: a fresh-context reviewer, given only the rules
+   and not the pipeline's reasoning, inspects a new stratified random sample of
+   ≥32 exports and reports 0 identifying findings. Every failed round draws a
+   new sample with a new seed, so the pipeline is never tuned to one sample.
+
+The redaction design changed from span-level replacement to **anchor-bounded
+wipe bands** per layout, which fail closed: a note missing an anchor is not
+exported. Inside a band, everything is wiped except form labels, bare dates and
+bare amounts, and synthetic values are redrawn. Gold fields are never inside a
+band, except CPF/CNPJ, which are remapped consistently in the gold.
+
+**A5 result (2026-09-22).** The final exports pass all four parts of G1:
+(1) 0/847 flagged-string leaks; (2) 0/847 band survivors; (3) 876 valid CPF/CNPJ
+OCR'd from the exports, 0 original, 0 of unknown origin; (4) a fresh audit on
+seed 4242 found 32/32 clean. Audit history: round 1 (seed 20260922) 19/24 had
+findings; round 2 (seed 777) 16/32 had findings; round 3 found 0/32. Stated
+limit: 32 clean images bound the residual per-image finding rate at ≤ ~9%
+(95%, rule of three). Parts (1)–(3) cover all 847 exports, but only for the PII
+classes they model. Known cosmetic over-redaction, which touches no gold
+field: dates in SP header RPS lines, boilerplate words, and "Valor por Extenso".
