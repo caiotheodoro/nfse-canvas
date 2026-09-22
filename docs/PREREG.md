@@ -132,3 +132,37 @@ We report macro-F1, balanced accuracy and ECE with clustered-bootstrap CIs,
 alongside the majority-class and API baselines. The mapping from municipal code
 to LC116 comes from each municipality's official table, is committed as data
 under `src/`, and is not tuned. H1–H3 are unchanged.
+
+### A3 — 2026-09-22 — gold frozen, folds, rounding, clustering (before any model run)
+
+Gold build (`python -m nfse_canvas.gold`, parser + oracle, no model):
+
+| fold (layout) | gold | review | incomplete | prestadores in gold | core rules |
+|---|---|---|---|---|---|
+| Balneário Camboriú / text | 595 | 4 | 12 | 2 | all PREREG rules 1–6 |
+| São Paulo / image (OCR) | 136 | 10 | 0 | 44 | iss, base_calculo, prestador_doc |
+| Barueri / text | 68 | 2 | 0 | 1 | valor_liquido, items_sum, prestador_doc |
+| Osasco / image (OCR) | 48 | 2 | 0 | 1 | iss, base_calculo, prestador_doc |
+
+- **Folds are final: these 4.** Another 124 notes in 10 small layouts (Campinas 29,
+  Camboriú 24, …, each under 30) get no parser and are excluded. There is no
+  "other" fold. Barueri image-only (18) and SP text (9) are also excluded.
+- **Rounding.** São Paulo truncates ISS. Of the 24 notes where half-up and
+  truncation disagree, 22 match truncation and 0 match half-up (2 match
+  neither). The SP oracle therefore uses ROUND_DOWN; every other layout keeps
+  half-up. This is a per-layout mode, not the ±0.01 tolerance the frozen text
+  allowed, which is stricter.
+- **Oracle strength varies by layout.** The core-rule sets differ (table above).
+  H1's "oracle-constraint satisfaction" is computed per layout over that
+  layout's core rules, and the rule coverage per fold is reported.
+- **Clustering.** 3 of 4 folds have ≤2 prestadores, so a prestador-clustered
+  bootstrap is degenerate there. The pooled estimate for H1–H3 is the
+  **equal-weight macro over the 4 folds**, not a note-weighted mean (one
+  clinic is 70% of gold). CI: a stratified two-stage bootstrap (resample
+  prestadores within each fold, then notes within each prestador), 10 000
+  draws. CIs for single-prestador folds are labelled "within-prestador only".
+  Cross-prestador generalization is supported only by the SP fold (44
+  prestadores), and the report says so.
+- **Signatures.** The frozen test signatures use HMAC-SHA256 with the local key,
+  not bare SHA-256. A bare hash of fields that include a CPF would let anyone
+  holding a note confirm it is in the set.

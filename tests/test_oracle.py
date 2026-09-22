@@ -122,3 +122,10 @@ def test_is_gold_requires_complete_and_clean():
     assert is_gold(clean_note())
     assert not is_gold(replace(clean_note(), valor_iss=None))
     assert not is_gold(replace(clean_note(), valor_iss=D("9.99")))
+
+
+def test_truncating_layout_rounding_mode():
+    from decimal import ROUND_DOWN
+    n = replace(clean_note(), base_calculo=D("8417.39"), aliquota_iss=D("2.00"), valor_iss=D("168.34"))
+    assert "iss" in rules(n)  # half-up expects 168.35
+    assert "iss" not in {v.rule for v in check(n, rounding=ROUND_DOWN)}

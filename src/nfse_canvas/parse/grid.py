@@ -81,3 +81,27 @@ def pdf_spans(pdf_path) -> list[Span]:
                     x0, y0, x1, y1 = s["bbox"]
                     out.append(Span(s["text"], x0, y0, x1, y1, bool(s["flags"] & 16)))
     return out
+
+
+def ocr_spans(pdf_path, page_w: float = 595.0, page_h: float = 842.0) -> list[Span]:
+    """Apple Vision OCR of the page image -> spans in top-left point coordinates."""
+    import io
+
+    import pymupdf
+    from ocrmac import ocrmac
+    from PIL import Image
+
+    doc = pymupdf.open(pdf_path)
+    page = doc[0]
+    imgs = page.get_images()
+    if imgs:
+        img = Image.open(io.BytesIO(doc.extract_image(imgs[0][0])["image"])).convert("RGB")
+    else:
+        pix = page.get_pixmap(dpi=200)
+        img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    boxes = ocrmac.OCR(img, language_preference=["pt-BR"], recognition_level="accurate").recognize()
+    out = []
+    for text, _conf, (x, y, w, h) in boxes:
+        top = (1 - y - h) * page_h
+        out.append(Span(text, x * page_w, top, (x + w) * page_w, top + h * page_h))
+    return out
