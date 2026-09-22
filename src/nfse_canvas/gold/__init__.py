@@ -90,3 +90,21 @@ def build(root: str = "data/raw/NFS-e", manifest: str = "data/manifest.csv",
 def main() -> None:
     for k, v in sorted(build().items(), key=str):
         print(k, v)
+
+
+def signature(row: dict) -> str:
+    """HMAC-SHA256 over the sorted gold note; keyed so membership can't be confirmed."""
+    import hmac
+
+    from nfse_canvas.profile import _key
+
+    payload = json.dumps(row["note"], sort_keys=True, ensure_ascii=False).encode()
+    return hmac.new(_key(), payload, hashlib.sha256).hexdigest()
+
+
+def write_signatures(gold: str = "data/gold.jsonl", out: str = "docs/SIGNATURES.txt") -> int:
+    rows = [json.loads(line) for line in open(gold)]
+    lines = sorted(f"{r['layout']}\t{signature(r)}" for r in rows if r["status"] == "gold")
+    Path(out).write_text("# layout\thmac_sha256(gold note) — frozen before any model run\n"
+                         + "\n".join(lines) + "\n")
+    return len(lines)
