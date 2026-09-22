@@ -231,3 +231,50 @@ field: dates in SP header RPS lines, boilerplate words, and "Valor por Extenso".
   10 000–10 019, generic synthetic layout). A candidate passes when ≥ 18/20
   responses parse and field exact-match is ≥ 0.80 over the Track A fields. The
   API arm is the cheapest candidate that passes. The smoke test sees no real notes.
+
+### A7 — 2026-09-22 — arm implementation details (before any model sees a real note)
+
+- **Output schema**: 26 `campo: valor` lines, in `src/nfse_canvas/canvas.FIELDS`
+  order. The skeleton is `campo: ` (pinned), a fixed-width value slot, then `\n`
+  (pinned), with EOS and padding pinned after the last field.
+- **DG-pin**: a LogitsProcessor makes skeleton positions one-hot at every
+  denoising step, and the first canvas is seeded with the skeleton.
+  `generate()` returns the argmax canvas, so pinning has to act on the logits.
+  Pinned positions carry zero entropy.
+- **DG-free**: the same prompt and token budget with no processor. Output is
+  parsed line by line.
+- **AR**: `google/gemma-4-26B-A4B-it`, the autoregressive sibling that
+  DiffusionGemma is built on. Greedy decoding under the same skeleton: keys
+  forced, values free until newline or slot width. This is the "grammar-
+  constrained JSON" arm, with the same constraint as DG-pin, so H2 isolates
+  diffusion vs AR.
+- **Few-shot, k = 1**: one synthetic exemplar (seed 999, generic synthetic
+  layout, not a real municipality) with its answer, identical for all arms and
+  folds. No real note appears in any prompt, which replaces the frozen text's
+  "exemplars from training layouts".
+- **H3 confidence** = mean final-step entropy of the denoiser distribution over
+  a slot's non-blank tokens, taken before the temperature schedule.
+- **Seeds**: DG arms use seeds {0, 1, 2}. AR is greedy, so one run.
+- **Hardware**: Modal A100-80GB, BF16. Only `src/` and images leave the machine
+  (synthetic for the smoke test, pseudonymized for eval). Gold never leaves:
+  all scoring is local.
+
+### A8 — 2026-09-22 — scored fields and H1 core rules per layout (before any model run)
+
+Pseudonymization (A5) wipes some regions, and some gold fields are parser
+defaults that the page never prints (e.g. SP desconto_incondicionado = 0).
+Scoring therefore uses, per layout, only fields that are **visible on the
+pseudonymized page and present in gold** (`src/nfse_canvas/eval.SCORED`), and
+H1 uses only core rules computable from those fields (`eval.CORE`):
+
+- BC: every field; core = PREREG rules 1–6 (10 rules).
+- SP / Osasco: docs, valor_bruto, (deducoes), base, alíquota, ISS; core = iss,
+  base_calculo, prestador_doc.
+- Barueri: docs, bruto, itens_total, IR/PIS/COFINS/CSLL, líquido. **Core =
+  items_sum and prestador_doc only.** The INSS amount appears only in a
+  free-text line that pseudonymization wipes, so the valor_liquido rule cannot
+  be checked on model output. This weakens H1 on Barueri, which is noted here
+  rather than hidden.
+- A core rule the model output leaves unscorable (a missing field) counts as
+  **failed**. Satisfaction = passing core rules / |core|, so an empty answer
+  scores 0.

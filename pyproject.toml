@@ -25,3 +25,8 @@ packages = ["src/nfse_canvas"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
+
+[dependency-groups]
+dev = [
+    "modal>=1.5.5",
+]
