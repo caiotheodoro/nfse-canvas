@@ -94,4 +94,41 @@ Partial results are reported as not supported, together with the numbers.
 
 ## Amendments
 
-(none yet)
+### A1 — 2026-09-22 — corpus profile facts (before any model sees data)
+
+Profile of `data/manifest.csv` (1006 PDFs, no model involved):
+
+- 790 have a text layer; 216 are image-only (browser/scan prints). Image-only
+  notes are labelled via local Apple Vision OCR + the layout parser, and enter
+  gold only if oracle-clean. The same acceptance rule applies to every note, so
+  OCR noise can lower the gold yield but cannot add unverified gold. Gold yield
+  is reported per layout.
+- Municipality × layer counts: Balneário Camboriú/text 611, São Paulo/image 146,
+  Barueri 92 (74 text, 18 image), Osasco/image 50, Campinas 29, Camboriú 24,
+  Joinville 11, 34 others.
+- Folds (the ≥30-gold rule, applied after gold filtering): BC, SP, Barueri and
+  Osasco are candidate folds; everything else goes to the pooled "other" fold.
+  The final fold list is fixed when gold is frozen and is recorded here before
+  any model run.
+- 5 byte-identical duplicate files are collapsed before splitting.
+- One prestador has 598 notes (59%). The clustered bootstrap by prestador is
+  therefore mandatory, and every fold-level number reports n prestadores next
+  to n notes.
+- Service-code label: 629 notes print an LC116 subitem, 598 of them 4.03.
+  Another ~270 print a municipal service code instead (SP 5-digit, Osasco,
+  Camboriú). H4 as written is dominated by one class; see A2.
+
+### A2 — 2026-09-22 — H4 downgraded to exploratory (decided by the author)
+
+Reason: A1. Of the 629 LC116-labelled notes, 598 carry 4.03. After mapping the
+municipal codes (SP, Osasco, Camboriú) to LC116, only ~180 unique
+(prestador, description) pairs remain across 57 prestadores and ~15 classes.
+At that n, the "within 5pp of API" comparison has a CI of roughly ±7pp and
+cannot pass honestly.
+
+H4 is now **exploratory**, with no confirmatory claim. The evaluation unit is a
+unique (prestador, normalized description) pair. Splits are leave-prestador-out.
+We report macro-F1, balanced accuracy and ECE with clustered-bootstrap CIs,
+alongside the majority-class and API baselines. The mapping from municipal code
+to LC116 comes from each municipality's official table, is committed as data
+under `src/`, and is not tuned. H1–H3 are unchanged.
