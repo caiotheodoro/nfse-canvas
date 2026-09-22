@@ -105,3 +105,20 @@ def test_valid_cpf(doc, ok):
     ("11222333000181", True), ("11222333000180", False), ("00000000000000", False)])
 def test_valid_cnpj(doc, ok):
     assert valid_cnpj(doc) is ok
+
+
+def test_scored_rules_full_note_covers_core():
+    from nfse_canvas.oracle import CORE_RULES, scored_rules
+    assert CORE_RULES <= scored_rules(clean_note())
+
+
+def test_scored_rules_missing_field_drops_rule():
+    from nfse_canvas.oracle import scored_rules
+    assert "iss" not in scored_rules(replace(clean_note(), valor_iss=None))
+
+
+def test_is_gold_requires_complete_and_clean():
+    from nfse_canvas.oracle import is_gold
+    assert is_gold(clean_note())
+    assert not is_gold(replace(clean_note(), valor_iss=None))
+    assert not is_gold(replace(clean_note(), valor_iss=D("9.99")))

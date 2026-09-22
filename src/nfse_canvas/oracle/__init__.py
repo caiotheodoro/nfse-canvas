@@ -87,31 +87,56 @@ def valid_doc(doc: str) -> bool:
     return valid_cpf(doc) if n == 11 else valid_cnpj(doc) if n == 14 else False
 
 
-def _eq(out: list[Violation], rule: str, expected: Decimal | None, got: Decimal | None) -> None:
-    if expected is not None and got is not None and expected != got:
-        out.append(Violation(rule, expected, got))
+class _Run:
+    def __init__(self) -> None:
+        self.violations: list[Violation] = []
+        self.scored: set[str] = set()
+
+    def eq(self, rule: str, expected: Decimal | None, got: Decimal | None) -> None:
+        if expected is None or got is None:
+            return
+        self.scored.add(rule)
+        if expected != got:
+            self.violations.append(Violation(rule, expected, got))
 
 
 def _all(*xs: object) -> bool:
     return all(x is not None for x in xs)
 
 
+CORE_RULES = frozenset({"ret_pis", "ret_cofins", "ret_inss", "ret_ir", "ret_csll", "iss",
+                        "base_calculo", "valor_liquido", "items_sum", "prestador_doc"})
+
+
 def check(n: Note) -> list[Violation]:
-    out: list[Violation] = []
+    return _run(n).violations
+
+
+def scored_rules(n: Note) -> set[str]:
+    return _run(n).scored
+
+
+def is_gold(n: Note, core: frozenset[str] = CORE_RULES) -> bool:
+    r = _run(n)
+    return not r.violations and core <= r.scored
+
+
+def _run(n: Note) -> _Run:
+    out = _Run()
 
     # 1. federal withholdings = base x rate
     if n.valor_bruto is not None:
         for tax in FEDERAL:
             if tax in n.rates and tax in n.retencoes:
-                _eq(out, f"ret_{tax}", pct(n.valor_bruto, n.rates[tax]), n.retencoes[tax])
+                out.eq(f"ret_{tax}", pct(n.valor_bruto, n.rates[tax]), n.retencoes[tax])
 
     # 2. ISS = base_calculo x aliquota
     if _all(n.base_calculo, n.aliquota_iss):
-        _eq(out, "iss", pct(n.base_calculo, n.aliquota_iss), n.valor_iss)
+        out.eq("iss", pct(n.base_calculo, n.aliquota_iss), n.valor_iss)
 
     # 3. base_calculo = bruto - deducoes - desconto incondicionado
     if _all(n.valor_bruto, n.deducoes, n.desconto_incondicionado):
-        _eq(out, "base_calculo",
+        out.eq("base_calculo",
             n.valor_bruto - n.deducoes - n.desconto_incondicionado, n.base_calculo)
 
     # 4. liquido = bruto - withholdings - descontos - ISS if retained
@@ -123,18 +148,20 @@ def check(n: Note) -> list[Violation]:
             expected = (n.valor_bruto - sum(n.retencoes[t] for t in FEDERAL)
                         - n.outras_retencoes - iss
                         - n.desconto_condicionado - n.desconto_incondicionado)
-            _eq(out, "valor_liquido", money(expected), n.valor_liquido)
+            out.eq("valor_liquido", money(expected), n.valor_liquido)
 
     # 5. items
     for i, it in enumerate(n.items):
-        _eq(out, "item_total", money(it.qtde * it.vl_unitario), it.total)
+        out.eq("item_total", money(it.qtde * it.vl_unitario), it.total)
     if n.items and n.valor_bruto is not None:
-        _eq(out, "items_sum", sum((it.total for it in n.items), Decimal(0)), n.valor_bruto)
+        out.eq("items_sum", sum((it.total for it in n.items), Decimal(0)), n.valor_bruto)
 
     # 6. document check digits
     for role in ("prestador_doc", "tomador_doc"):
         doc = getattr(n, role)
-        if doc and not valid_doc(doc):
-            out.append(Violation(role, "valid DV", doc))
+        if doc:
+            out.scored.add(role)
+            if not valid_doc(doc):
+                out.violations.append(Violation(role, "valid DV", doc))
 
     return out
