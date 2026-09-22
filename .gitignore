@@ -1,0 +1,31 @@
+# env
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# DATA: real NFS-e are client PII (LGPD art. 11 health data). Never tracked.
+data/
+private/
+runs/
+*.pdf
+*.png
+*.jpg
+*.jsonl
+*.parquet
+# only synthetic fixtures may be tracked, explicitly
+!tests/fixtures/synth/**
+
+# models
+*.pt
+*.safetensors
+
+# os
+.DS_Store
+.worktrees/
