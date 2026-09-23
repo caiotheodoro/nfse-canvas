@@ -40,6 +40,10 @@ def download():
         print("cached", rid)
 
 
+def _img(uid: str) -> bytes:
+    return (Path("/runs/imgs") / f"{uid}.png").read_bytes()
+
+
 def _pil(png: bytes):
     from PIL import Image
 
@@ -128,10 +132,11 @@ class DG(_Base):
         return rec
 
     @modal.method()
-    def run(self, items: list[tuple[str, bytes]], arm: str, seed: int, out: str) -> int:
+    def run(self, items: list, arm: str, seed: int, out: str) -> int:
         done = self._done(out)
         n = 0
-        for i, (uid, png) in enumerate(items):
+        for item in items:
+            uid, png = item if isinstance(item, (tuple, list)) else (item, _img(item))
             if uid in done:
                 continue
             self._write(out, {"id": uid, **self._one(png, arm, seed)})
@@ -171,10 +176,11 @@ class AR(_Base):
                 "text": self.tok.decode(out[0, plen:], skip_special_tokens=True)}
 
     @modal.method()
-    def run(self, items: list[tuple[str, bytes]], arm: str, seed: int, out: str) -> int:
+    def run(self, items: list, arm: str, seed: int, out: str) -> int:
         done = self._done(out)
         n = 0
-        for uid, png in items:
+        for item in items:
+            uid, png = item if isinstance(item, (tuple, list)) else (item, _img(item))
             if uid in done:
                 continue
             self._write(out, {"id": uid, **self._one(png, seed)})
@@ -208,3 +214,13 @@ def smoke(n: int = 3):
         print(arm, DG().run.remote(items, arm, 0, f"smoke/{tag}-{arm}.jsonl"))
     print("ar", AR().run.remote(items, "ar", 0, f"smoke/{tag}-ar.jsonl"))
     print("tag", tag)
+
+
+@app.local_entrypoint()
+def eval_run(arm: str, seed: int = 0, units: str = "data/units.jsonl"):
+    """Pseudonymized unit images must already be on the volume at /imgs (G1-passed exports only)."""
+    ids = [json.loads(l)["id"] for l in open(units)]
+    out = f"eval/{arm}-s{seed}.jsonl"
+    worker = AR() if arm == "ar" else DG()
+    call = worker.run.spawn(ids, arm, seed, out)
+    print(f"spawned {arm} seed={seed} n={len(ids)} -> {out} ({call.object_id})")

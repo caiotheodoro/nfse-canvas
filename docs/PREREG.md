@@ -293,3 +293,26 @@ Smoke test, per A6 (20 synthetic notes, seeds 10 000–10 019):
 deepseek-v4-flash-vision-exp parsed 4/20, EM 0.217 (fail); **qwen3.8-flash
 parsed 20/20, EM 0.926 (pass)**. The API arm is qwen3.8-flash, with
 temperature 0 and one run.
+
+### A10 — 2026-09-22 — G3 budget: evaluate unique units, 2 DG seeds (decided by the author)
+
+Synthetic smoke timings on A100-80GB: DG-free 1.5 s/note, DG-pin 10–14 s/note,
+AR 22–26 s/note. The frozen design (847 PDFs, 3 DG seeds) was estimated at
+about $38, which fails G3. Changes:
+
+- **The evaluation input is one representative PDF per unique unit** (A4). The
+  representative is the smallest file id among the unit's PDFs (deterministic,
+  chosen without looking at any model output). That gives 604 units: BC 491,
+  SP 47, Barueri 20, Osasco 46. The unit score is that single PDF's score, so
+  the within-unit average from A4 no longer applies.
+- **DG-pin and DG-free use seeds {0, 1}** (down from 3). AR and API run once each.
+  The seed-variance check (the reconforge lesson) is weaker as a result and is
+  reported as within-arm seed agreement with n = 2.
+- **G3 estimate**: DG-pin 604×2×12 s ≈ 4.0 h, DG-free ≈ 0.5 h, AR 604×24 s
+  ≈ 4.0 h. About 8.5 A100-h ≈ $21 plus load overhead, under $25 → **G3 passes
+  on estimate**. Actual spend is tracked and any run is stopped if cumulative
+  cost reaches $25.
+- **Synthetic finding recorded before real runs**: pinning cost 8× the latency
+  of free diffusion (tokens per forward 6.7 vs 42). Fixed-width slots force the
+  model to generate filler after each value, and the filler never reaches the
+  adaptive-stopping confidence threshold.

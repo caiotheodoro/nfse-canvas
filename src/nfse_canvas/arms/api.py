@@ -49,3 +49,32 @@ def run_one(model: str, img, post=_zen_post) -> dict:
     return {"arm": f"api:{model}", "seed": 0, "seconds": time.time() - t0,
             "text": resp["choices"][0]["message"]["content"] or "",
             "prompt_tokens": usage.get("prompt_tokens"), "completion_tokens": usage.get("completion_tokens")}
+
+
+def run_units(model: str, units: str = "data/units.jsonl", img_dir: str = "data/pseudo/units",
+              out: str = "runs/api-s0.jsonl", workers: int = 4) -> int:
+    """Resumable: skips ids already in `out`. Sends only G1-passed pseudonymized images."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from PIL import Image
+
+    ids = [json.loads(line)["id"] for line in open(units)]
+    done = {json.loads(line)["id"] for line in open(out)} if os.path.exists(out) else set()
+    todo = [i for i in ids if i not in done]
+
+    def one(uid):
+        for attempt in range(3):
+            try:
+                return uid, run_one(model, Image.open(f"{img_dir}/{uid}.png").convert("RGB"))
+            except Exception as e:  # transient HTTP errors: retry, then record the failure
+                err = repr(e)[:200]
+                time.sleep(5 * (attempt + 1))
+        return uid, {"arm": f"api:{model}", "seed": 0, "error": err, "text": ""}
+
+    n = 0
+    with ThreadPoolExecutor(workers) as ex, open(out, "a") as f:
+        for uid, rec in ex.map(one, todo):
+            f.write(json.dumps({"id": uid, **rec}, ensure_ascii=False) + "\n")
+            f.flush()
+            n += 1
+    return n

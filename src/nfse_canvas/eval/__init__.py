@@ -97,3 +97,14 @@ def two_stage_bootstrap(units: list[tuple[str, str, float]], n: int = 10_000, se
     draws.sort()
     lo, hi = draws[int(alpha / 2 * n)], draws[min(n - 1, int((1 - alpha / 2) * n))]
     return round(est, 12), round(lo, 12), round(hi, 12)
+
+
+def escalate(pred: dict, gold: dict, entropy: dict, coverage: float) -> dict:
+    """Send the (1 - coverage) highest-entropy field instances to a human (replaced by gold)."""
+    inst = sorted(((e, u, f) for u, fe in entropy.items() for f, e in fe.items()
+                   if f in gold.get(u, {}) and e == e), reverse=True)
+    k = round(len(inst) * (1 - coverage))
+    out = {u: dict(p) for u, p in pred.items()}
+    for _, u, f in inst[:k]:
+        out[u][f] = gold[u][f]
+    return out

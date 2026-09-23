@@ -51,3 +51,13 @@ def test_two_stage_bootstrap_macro_over_folds_and_degenerate_folds():
     assert lo <= est <= hi
     single = [("B", "q", 0.5), ("B", "q", 0.5)]
     assert two_stage_bootstrap(single, n=200, seed=0) == (0.5, 0.5, 0.5)
+
+
+def test_escalation_replaces_least_confident_fields_with_gold():
+    from nfse_canvas.eval import escalate
+    gold = {"u1": {"a": 1, "b": 2}, "u2": {"a": 3, "b": 4}}
+    pred = {"u1": {"a": 1, "b": 99}, "u2": {"a": 0, "b": 4}}
+    ent = {"u1": {"a": 0.1, "b": 0.9}, "u2": {"a": 0.2, "b": 0.3}}
+    # coverage 0.75 of 4 field instances -> escalate the single highest-entropy one (u1.b)
+    fixed = escalate(pred, gold, ent, coverage=0.75)
+    assert fixed["u1"]["b"] == 2 and fixed["u2"]["a"] == 0
