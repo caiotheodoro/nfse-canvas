@@ -316,3 +316,21 @@ about $38, which fails G3. Changes:
   of free diffusion (tokens per forward 6.7 vs 42). Fixed-width slots force the
   model to generate filler after each value, and the filler never reaches the
   adaptive-stopping confidence threshold.
+
+### A11 — 2026-09-23 — budget-capped continuation (decided by the author)
+
+Modal's monthly credit was found to be already used up by other projects, so
+runs were billing the author's card. All jobs were stopped at DG-free 315/287,
+DG-pin 161/80, and AR 60 of 604 units, almost all BC, because units ran in
+layout order. The author set a hard remaining budget of **$10.30**. Changes:
+
+- **Ordering**: SP, Barueri, and Osasco units (113) run first for every arm,
+  then the remaining BC units. The saved records are kept (resumable).
+- **Per-job GPU-time caps**, checked between notes: AR 4000 s, DG-pin s0/s1
+  2400 s each, DG-free s0/s1 1800 s each. That is 12 400 s ≈ $8.6 at
+  $2.50/h, plus about $0.6 of model loading ≈ $9.2.
+- **Consequence**: arms will cover different BC subsets. Every paired test
+  (H1, H2) uses only units scored by both arms, and its n is reported. Anything
+  not run under this budget is left for a later continuation on another
+  provider from the same resumable files. That continuation will use the same
+  code, prompts and seeds.

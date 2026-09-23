@@ -10,7 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from nfse_canvas.canvas import KIND, parse_free, parse_value
-from nfse_canvas.eval import (CORE, SCORED, auroc, constraint_satisfaction, escalate, field_scores,
+from nfse_canvas.eval import (SCORED, auroc, constraint_satisfaction_for, escalate, field_scores,
                               gold_fields, two_stage_bootstrap)
 
 RUNS = {"dg-pin": [0, 1], "dg-free": [0, 1], "ar": [0], "api": [0]}
@@ -51,7 +51,7 @@ def per_unit(units, gold, preds):
                     continue
                 sc = field_scores(p, gold_fields(g["note"]), SCORED[g["layout"]])
                 ems.append(sum(sc.values()) / len(sc) if sc else float("nan"))
-                css.append(constraint_satisfaction(p, CORE[g["layout"]], g["rounding"]))
+                css.append(constraint_satisfaction_for(p, g["layout"], g["rounding"]))
             if ems:
                 out[(arm, uid)] = {"em": st.mean(ems), "cs": st.mean(css)}
     return out
@@ -84,7 +84,7 @@ def h3(gold, preds, meta, coverage=0.9):
                     ent_err[1].append(int(p.get(f) != gv))
         if not pred:
             continue
-        viol = lambda P: sum(constraint_satisfaction(P[u], CORE[gold[u]["layout"]], gold[u]["rounding"]) < 1
+        viol = lambda P: sum(constraint_satisfaction_for(P[u], gold[u]["layout"], gold[u]["rounding"]) < 1
                              for u in P)
         before = viol(pred)
         after = viol(escalate(pred, gf, ent, coverage))

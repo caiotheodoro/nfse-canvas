@@ -61,3 +61,16 @@ def test_escalation_replaces_least_confident_fields_with_gold():
     # coverage 0.75 of 4 field instances -> escalate the single highest-entropy one (u1.b)
     fixed = escalate(pred, gold, ent, coverage=0.75)
     assert fixed["u1"]["b"] == 2 and fixed["u2"]["a"] == 0
+
+
+def test_unprinted_inputs_take_the_gold_default_not_a_failure():
+    # SP never prints desconto_incondicionado; gold uses 0 by parser convention (A8 bug fix)
+    from nfse_canvas.eval import CORE, constraint_satisfaction_for
+    pred = {"valor_bruto": D("8417.39"), "deducoes": D("0"), "base_calculo": D("8417.39"),
+            "aliquota_iss": D("2.00"), "valor_iss": D("168.34"), "prestador_doc": "11222333000181",
+            "desconto_incondicionado": None}
+    from decimal import ROUND_DOWN
+    assert constraint_satisfaction_for(pred, "SAO PAULO|image", ROUND_DOWN) == 1.0
+    # a visible field left empty still fails its rule
+    pred["valor_iss"] = None
+    assert constraint_satisfaction_for(pred, "SAO PAULO|image", ROUND_DOWN) == pytest.approx(2 / 3)

@@ -132,10 +132,14 @@ class DG(_Base):
         return rec
 
     @modal.method()
-    def run(self, items: list, arm: str, seed: int, out: str) -> int:
+    def run(self, items: list, arm: str, seed: int, out: str, deadline_s: float | None = None) -> int:
         done = self._done(out)
         n = 0
+        t_start = time.time()
         for item in items:
+            if deadline_s is not None and time.time() - t_start > deadline_s:
+                print(f"deadline reached after {n} notes; stopping cleanly (resumable)")
+                break
             uid, png = item if isinstance(item, (tuple, list)) else (item, _img(item))
             if uid in done:
                 continue
@@ -176,10 +180,14 @@ class AR(_Base):
                 "text": self.tok.decode(out[0, plen:], skip_special_tokens=True)}
 
     @modal.method()
-    def run(self, items: list, arm: str, seed: int, out: str) -> int:
+    def run(self, items: list, arm: str, seed: int, out: str, deadline_s: float | None = None) -> int:
         done = self._done(out)
         n = 0
+        t_start = time.time()
         for item in items:
+            if deadline_s is not None and time.time() - t_start > deadline_s:
+                print(f"deadline reached after {n} notes; stopping cleanly (resumable)")
+                break
             uid, png = item if isinstance(item, (tuple, list)) else (item, _img(item))
             if uid in done:
                 continue
@@ -217,10 +225,15 @@ def smoke(n: int = 3):
 
 
 @app.local_entrypoint()
-def eval_run(arm: str, seed: int = 0, units: str = "data/units.jsonl"):
-    """Pseudonymized unit images must already be on the volume at /imgs (G1-passed exports only)."""
-    ids = [json.loads(l)["id"] for l in open(units)]
+def eval_run(arm: str, seed: int = 0, units: str = "data/units.jsonl", deadline_s: float = 0.0):
+    """Pseudonymized unit images must already be on the volume at /imgs (G1-passed exports only).
+
+    Non-BC folds run first (A11) so a budget-capped run still covers every fold.
+    """
+    rows = [json.loads(l) for l in open(units)]
+    rows.sort(key=lambda r: r["layout"].startswith("BALNEARIO"))  # stable: non-BC first
+    ids = [r["id"] for r in rows]
     out = f"eval/{arm}-s{seed}.jsonl"
     worker = AR() if arm == "ar" else DG()
-    call = worker.run.spawn(ids, arm, seed, out)
+    call = worker.run.spawn(ids, arm, seed, out, deadline_s or None)
     print(f"spawned {arm} seed={seed} n={len(ids)} -> {out} ({call.object_id})")

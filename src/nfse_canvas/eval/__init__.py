@@ -59,6 +59,20 @@ def constraint_satisfaction(pred: dict, core: set[str], rounding: str = ROUND_HA
     return sum(1 for rule in core if rule in r.scored and rule not in violated) / len(core)
 
 
+# Inputs a layout never prints; gold carries the parser's 0 default (bug fix, RED-TEAM §8).
+UNPRINTED_ZERO: dict[str, tuple[str, ...]] = {
+    "SAO PAULO|image": ("desconto_incondicionado",),
+    "OSASCO|image": ("desconto_incondicionado", "deducoes"),
+}
+
+
+def constraint_satisfaction_for(pred: dict, layout: str, rounding: str = ROUND_HALF_UP) -> float:
+    filled = dict(pred)
+    for f in UNPRINTED_ZERO.get(layout, ()):
+        filled[f] = Decimal(0)
+    return constraint_satisfaction(filled, CORE[layout], rounding)
+
+
 def auroc(scores: list[float], labels: list[int]) -> float:
     pos = [s for s, y in zip(scores, labels) if y]
     neg = [s for s, y in zip(scores, labels) if not y]
