@@ -334,3 +334,19 @@ layout order. The author set a hard remaining budget of **$10.30**. Changes:
   not run under this budget is left for a later continuation on another
   provider from the same resumable files. That continuation will use the same
   code, prompts and seeds.
+
+### A12 — 2026-09-25 — continuation on Lightning AI (author's free tier)
+
+The Modal spend limit blocks new runs (A11). At the author's direction, the
+continuation runs in the author's Lightning AI Studio on a single **RTX Pro
+6000 (96 GB, Blackwell)**, interruptible where possible, BF16. The code path is
+identical (`nfse_canvas.arms.runner`, shared with the Modal app) and so are the
+prompts, seeds, and resume files. Only pseudonymized unit images (G1-passed),
+the unit manifest, code, and prior run outputs are copied there.
+
+- **Priority**: the 113 non-BC units for DG-pin s0/s1, DG-free s0/s1 and AR, then
+  BC if credit remains.
+- **Hardware differs from the BC runs (A100)**. Every paired comparison is
+  within-unit, and every non-BC unit runs entirely on the new hardware for all
+  DG/AR arms, so no pair mixes hardware. Per-fold tables note the hardware.
+  Latency is reported per hardware and never pooled.
