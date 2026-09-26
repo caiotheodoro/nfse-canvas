@@ -350,3 +350,11 @@ the unit manifest, code, and prior run outputs are copied there.
   within-unit, and every non-BC unit runs entirely on the new hardware for all
   DG/AR arms, so no pair mixes hardware. Per-fold tables note the hardware.
   Latency is reported per hardware and never pooled.
+
+### A13 — 2026-09-26 — final coverage
+
+The Lightning continuation completed DG-pin, DG-free (seeds 0 and 1) and AR on **all
+113 non-BC units**. BC is covered for the first units in `units.jsonl` order. That
+order is by HMAC signature, so the BC subset is effectively a hash-random sample:
+DG-pin 320, DG-free 315, AR 280 of 491. No units were chosen by outcome. H1–H3 are
+evaluated on all paired units available (n reported).

@@ -87,6 +87,14 @@ inputs with the same 0 the gold uses (`eval.UNPRINTED_ZERO`, tested). BC numbers
 are unaffected. Only non-BC folds changed, and at the time only the API arm had
 non-BC data.
 
+## 8b. Hardware mixing on BC (correction to A12)
+
+A12 said no pair mixes hardware. That holds for SP, Barueri and Osasco, where every DG/AR
+record ran on the RTX Pro 6000. It is **false for BC**. Some BC units average a DG-pin seed
+from the A100 with one from the RTX, while DG-free there ran on the A100 only. BF16 kernel
+differences between the two GPUs are expected to be small next to seed variation (seed
+agreement is 0.87–0.90), but this was not measured.
+
 ## 9. Two seeds
 
 **Attack.** Down from 3 (A10). Seed variance, the reconforge failure mode, is
