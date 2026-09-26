@@ -101,7 +101,7 @@ fields. On every row, the published `gold` reproduces exactly the published
 ## Reproduce
 
 ```bash
-git clone <repo> && cd nfse-canvas
+git clone https://github.com/caiotheodoro/nfse-canvas && cd nfse-canvas
 uv sync --extra dev
 PYTHONPATH=src uv run python -m nfse_canvas.synth.dataset --out release/nfse-synth --per-family 2500
 ```
@@ -123,7 +123,7 @@ depend on the machine.
 ## Related work
 
 The pre-registered private study behind this set (same checker, 604 real units, 4
-layouts) is in `docs/PREREG.md`, `docs/RESULTS.md` and `docs/RED-TEAM.md` of the repository.
+layouts) is in `docs/PREREG.md`, `docs/RESULTS.md` and `docs/RED-TEAM.md` of [the repository](https://github.com/caiotheodoro/nfse-canvas).
 
 ## License
 

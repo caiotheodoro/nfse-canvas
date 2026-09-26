@@ -6,7 +6,7 @@ PublishDate:
   end: null
   start: null
   time_zone: null
-Repo:
+Repo: https://github.com/caiotheodoro/nfse-canvas
 Slug: diffusiongemma-pinned-one-layout-said-yes
 Tags:
 - ML
@@ -137,3 +137,4 @@ The real invoices stay private. NFS-e Synth is the part anyone can run: 10,000 s
 Next is the run the null points at. Train a small vision model on the synthetic set only, then score it on the 604 private units with the same oracle and the same layouts. That measures transfer from synthetic invoices to real ones without publishing a single real one.
 - Dataset: [huggingface.co/datasets/caiotheodoro/nfse-synth](https://huggingface.co/datasets/caiotheodoro/nfse-synth)
 - Collection: [huggingface.co/collections/caiotheodoro/nfse-canvas-one-layout-said-yes-four-said-no](https://huggingface.co/collections/caiotheodoro/nfse-canvas-one-layout-said-yes-four-said-no-6ab750b90e32dd23e0fa5cd0)
+- Code: [github.com/caiotheodoro/nfse-canvas](https://github.com/caiotheodoro/nfse-canvas)
