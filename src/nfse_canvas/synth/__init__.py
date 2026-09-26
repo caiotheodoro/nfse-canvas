@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from nfse_canvas.oracle import FEDERAL, Item, Note, money, pct
 
@@ -50,7 +50,8 @@ def _delta(rng: random.Random) -> Decimal:
     return Decimal(rng.choice([1, 1, 2, 5, 10, 100, 250])) / 100 * rng.choice([-1, 1])
 
 
-def generate(seed: int, inject: bool = False) -> Synth:
+def generate(seed: int, inject: bool = False, rounding: str = ROUND_HALF_UP,
+             injectable: frozenset[str] = INJECTABLE) -> Synth:
     rng = random.Random(seed)
     n_items = rng.choice([1, 1, 1, 2, 3])
     items, descs = [], []
@@ -74,14 +75,14 @@ def generate(seed: int, inject: bool = False) -> Synth:
 
     injected: set[str] = set()
     if inject:
-        injected = set(rng.sample(sorted(INJECTABLE), rng.choice([1, 1, 2])))
+        injected = set(rng.sample(sorted(injectable), rng.choice([1, 1, 2])))
 
-    retencoes = {t: pct(bruto, r) for t, r in rates.items()}
+    retencoes = {t: pct(bruto, r, rounding) for t, r in rates.items()}
     for t in FEDERAL:
         if f"ret_{t}" in injected:
             retencoes[t] += _delta(rng) if retencoes[t] > Decimal("5") else Decimal("0.01")
     p_base = base + (_delta(rng) if "base_calculo" in injected else 0)
-    p_iss = pct(p_base, aliquota) + (_delta(rng) if "iss" in injected else 0)
+    p_iss = pct(p_base, aliquota, rounding) + (_delta(rng) if "iss" in injected else 0)
     if "items_sum" in injected:
         d = abs(_delta(rng))
         i0 = items[0]

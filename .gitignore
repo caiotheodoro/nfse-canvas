@@ -30,3 +30,4 @@ runs/
 .DS_Store
 .worktrees/
 !src/nfse_canvas/arms/exemplar.png
+release/
