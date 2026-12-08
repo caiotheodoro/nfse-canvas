@@ -20,7 +20,7 @@ H1: −0.018, 95% CI [−0.053, +0.014], n=428. Pre-registered, not supported.</
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="One line of the canvas, fourteen cells, drawn twice. Top row: four solid cells labelled field names, pinned, then ten hollow cells labelled values, left to the model. Bottom row, labelled nothing pinned: all fourteen cells are hollow." width="880">
+    <img src="docs/assets/hero-light.svg" alt="Two rows of sixteen cells, the two arms of the test. Top row: six solid cells labelled field names, pinned, then ten hollow cells labelled values, left to the model. Bottom row, labelled nothing pinned: all sixteen cells are hollow. Both rows end at the same vertical rule, labelled −0.018, not supported." width="880">
   </picture>
 </p>
 
