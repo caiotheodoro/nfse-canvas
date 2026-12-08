@@ -20,7 +20,7 @@ H1: −0.018, 95% CI [−0.053, +0.014], n=428. Pre-registered, not supported.</
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="The same canvas of nine cells at five denoising steps, drawn twice. Top row: four pinned cells stay solid from the first step while the other five fill in. Bottom row: nothing is pinned and all nine cells fill in. Both rows end full." width="880">
+    <img src="docs/assets/hero-light.svg" alt="One line of the canvas, fourteen cells, drawn twice. Top row: four solid cells labelled field names, pinned, then ten hollow cells labelled values, left to the model. Bottom row, labelled nothing pinned: all fourteen cells are hollow." width="880">
   </picture>
 </p>
 
